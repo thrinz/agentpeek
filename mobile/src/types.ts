@@ -14,6 +14,8 @@ export interface Session {
   attached?: boolean;
   /** Filed away by the user; still running, just hidden from the main lists. */
   archived?: boolean;
+  /** Email addresses a chat session is shared with (chat sessions only). */
+  shared_with?: string[];
   busy?: boolean;
   /** Busy but blocked on a prompt that needs the user's answer. */
   waiting?: boolean;
@@ -41,4 +43,6 @@ export type RootStackParamList = {
   NewSession: undefined;
   /** `folder` is the name of the session's working directory (last path segment). */
   Terminal: { name: string; kind: SessionKind; folder?: string };
+  /** Who a chat session is shared with; `emails` is the list when it was opened. */
+  Share: { name: string; emails: string[] };
 };

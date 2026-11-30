@@ -185,6 +185,18 @@ export const createSession = (conn: Connection, s: NewSession) =>
 export const setArchived = (conn: Connection, name: string, archived: boolean) =>
   authed<unknown>(conn, "PATCH", `/api/sessions/${enc(name)}`, { archived });
 
+/**
+ * Replace the list of people (email addresses) a chat session is shared with.
+ * The server stores it with the session and refuses tmux sessions.
+ */
+export const setShares = (conn: Connection, name: string, emails: string[]) =>
+  authed<{ name: string; shared_with: string[] }>(
+    conn,
+    "PUT",
+    `/api/sessions/${enc(name)}/shares`,
+    { emails },
+  );
+
 export const killSession = (conn: Connection, name: string) =>
   authed<void>(conn, "DELETE", `/api/sessions/${enc(name)}`);
 

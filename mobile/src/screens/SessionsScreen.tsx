@@ -313,20 +313,30 @@ export default function SessionsScreen({ navigation }: Props) {
         " and whatever is running. It can't be undone. Files on the server are not deleted.",
       [
         { text: "Cancel", style: "cancel" },
-        { text: "Terminate", style: "destructive", onPress: () => run(sessions, "kill") },
+        { text: "Delete", style: "destructive", onPress: () => run(sessions, "kill") },
       ],
     );
   }
 
   function sessionActions(s: Session) {
     Alert.alert(s.name, undefined, [
+      // Only chat sessions can be shared — a tmux session is a full shell.
+      ...(s.kind === "ui"
+        ? [
+            {
+              text: "Share…",
+              onPress: () =>
+                navigation.navigate("Share", { name: s.name, emails: s.shared_with ?? [] }),
+            },
+          ]
+        : []),
       s.archived
         ? { text: "Restore", onPress: () => run([s], "unarchive") }
         : { text: "Archive", onPress: () => run([s], "archive") },
       {
-        text: "Terminate…",
+        text: "Delete…",
         style: "destructive",
-        onPress: () => confirmKill([s], `Terminate "${s.name}"?`),
+        onPress: () => confirmKill([s], `Delete "${s.name}"?`),
       },
       { text: "Cancel", style: "cancel" },
     ]);
@@ -342,7 +352,7 @@ export default function SessionsScreen({ navigation }: Props) {
       {
         text: "Delete folder…",
         style: "destructive",
-        onPress: () => confirmKill(sessions, `Delete "${label}" and terminate its ${n}?`),
+        onPress: () => confirmKill(sessions, `Delete "${label}" and its ${n}?`),
       },
       { text: "Cancel", style: "cancel" },
     ]);
@@ -405,6 +415,14 @@ export default function SessionsScreen({ navigation }: Props) {
                   {row.label}
                 </Text>
                 <Text style={styles.folderCount}>{row.count}</Text>
+                <Pressable
+                  style={styles.more}
+                  onPress={() => folderActions(row.label, row.all)}
+                  hitSlop={10}
+                  accessibilityLabel={`Actions for folder ${row.label}`}
+                >
+                  <Text style={styles.moreText}>⋯</Text>
+                </Pressable>
               </Pressable>
             );
           }
@@ -432,9 +450,20 @@ export default function SessionsScreen({ navigation }: Props) {
                 )}
               </View>
               <View style={styles.rowMeta}>
-                <Text style={styles.kind}>{item.kind === "ui" ? "chat" : "terminal"}</Text>
+                <Text style={styles.kind}>
+                  {item.kind === "ui" ? "chat" : "terminal"}
+                  {item.shared_with?.length ? ` · shared ${item.shared_with.length}` : ""}
+                </Text>
                 <Text style={[styles.status, { color: status.color }]}>{status.label}</Text>
               </View>
+              <Pressable
+                style={styles.more}
+                onPress={() => sessionActions(item)}
+                hitSlop={10}
+                accessibilityLabel={`Actions for session ${item.name}`}
+              >
+                <Text style={styles.moreText}>⋯</Text>
+              </Pressable>
             </Pressable>
           );
         }}
@@ -478,8 +507,8 @@ export default function SessionsScreen({ navigation }: Props) {
           rows.length > 0 ? (
             <Text style={styles.footer}>
               {sort === "archived"
-                ? "Archived sessions keep running. Long-press a session or folder to restore it to the main list."
-                : "Long-press a session or folder to archive or delete it."}
+                ? "Archived sessions keep running. Tap ⋯ on a session or folder to restore it to the main list."
+                : "Tap ⋯ on a session or folder to archive or delete it. Chat sessions can also be shared."}
             </Text>
           ) : sort === "archived" ? (
             <Text style={styles.footer}>Nothing archived.</Text>
@@ -552,6 +581,8 @@ const styles = StyleSheet.create({
   rowCwd: { color: colors.muted, fontSize: 12, marginTop: 2 },
   rowMeta: { alignItems: "flex-end", marginLeft: 8 },
   kind: { color: colors.muted, fontSize: 12 },
+  more: { marginLeft: 10, paddingHorizontal: 6, paddingVertical: 2 },
+  moreText: { color: colors.muted, fontSize: 22, lineHeight: 24 },
   status: { fontSize: 11, marginTop: 2 },
   headerLink: { color: colors.link, fontSize: 16 },
   headerStrong: { fontWeight: "600" },

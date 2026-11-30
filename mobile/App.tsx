@@ -6,6 +6,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import ConnectScreen from "./src/screens/ConnectScreen";
 import NewSessionScreen from "./src/screens/NewSessionScreen";
 import SessionsScreen from "./src/screens/SessionsScreen";
+import ShareScreen from "./src/screens/ShareScreen";
 import TerminalScreen from "./src/screens/TerminalScreen";
 import { colors } from "./src/theme";
 import type { RootStackParamList } from "./src/types";
@@ -51,6 +52,11 @@ export default function App() {
             name="NewSession"
             component={NewSessionScreen}
             options={{ title: "New session", presentation: "modal" }}
+          />
+          <Stack.Screen
+            name="Share"
+            component={ShareScreen}
+            options={{ title: "Share session", presentation: "modal" }}
           />
           <Stack.Screen name="Terminal" component={TerminalScreen} />
         </Stack.Navigator>
